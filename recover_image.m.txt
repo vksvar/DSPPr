@@ -1,0 +1,7 @@
+function J = recover_image(I, t, A)
+    J = zeros(size(I));
+    for c = 1:3
+        J(:,:,c) = (I(:,:,c) - A(c)) ./ t + A(c);
+    end
+    J = max(min(J,1),0);
+end

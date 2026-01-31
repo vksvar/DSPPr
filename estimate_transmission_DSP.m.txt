@@ -1,0 +1,26 @@
+function t = estimate_transmission_DSP(I, A)
+
+    % Normalize image by atmospheric light
+    Inorm = zeros(size(I));
+    for c = 1:3
+        Inorm(:,:,c) = I(:,:,c) ./ A(c);
+    end
+
+    % Initial transmission (dark channel inspired)
+    dark_norm = min(Inorm,[],3);
+    t0 = 1 - 0.95 * imerode(dark_norm, strel('square',15));
+
+    % DSP prior refinement
+    gray = rgb2gray(I);
+    [gx, gy] = gradient(gray);
+
+    % Structure difference weight
+    grad_mag = sqrt(gx.^2 + gy.^2);
+    W = exp(-grad_mag / 0.1);
+
+    % Smooth while preserving structure
+    t = W .* t0 + (1 - W) .* imgaussfilt(t0, 2);
+
+    % Clamp
+    t = max(min(t,1),0.1);
+end
